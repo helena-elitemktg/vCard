@@ -1,0 +1,808 @@
+<!--
+================================================================================
+  ATTORNEY vCARD GENERATOR — CONFIGURATION GUIDE
+  ================================================================================
+
+  LOGO
+  ────
+  Replace the logo placeholder div with a real <img> tag:
+
+      <img src="logo.png" alt="Your Firm Name" class="logo-img">
+
+  Recommended: 160px wide × 60px tall, PNG with transparent background.
+  Hosted URLs (https://...) also work fine.
+
+  FIRM NAME (Page Title)
+  ──────────────────────
+  Update the <title> tag and the <h1> in the <header> section to match
+  your agency or client name.
+
+  BRAND COLORS
+  ────────────
+  All colors are CSS custom properties in the :root block at the top of
+  the <style> tag. Change them there and every element updates automatically:
+
+      --color-bg         Page background             #0D1F3C  (deep navy)
+      --color-card       Form card background         #132444  (lighter navy)
+      --color-accent     Gold — Download vCard button #F0A500
+      --color-teal       Teal — Generate QR button    #00A99D
+      --color-text       Body text on dark            #FFFFFF
+
+  FONT
+  ────
+  Inter is loaded from Google Fonts. To swap the typeface, change the
+  Google Fonts <link> URL and update --font-body in :root.
+
+  VCARD FORMAT
+  ────────────
+  Generates vCard 3.0, which is compatible with:
+  iOS Contacts, Android Contacts, Outlook, Apple Mail, and Gmail.
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attorney vCard Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* ==========================================================
+       CSS CUSTOM PROPERTIES — rebrand by editing these values
+       ========================================================== */
+    :root {
+      --color-bg:          #0D1F3C;
+      --color-card:        #132444;
+      --color-accent:      #F0A500;
+      --color-accent-dim:  rgba(240, 165, 0, 0.12);
+      --color-teal:        #00A99D;
+      --color-teal-dim:    rgba(0, 169, 157, 0.12);
+      --color-text:        #FFFFFF;
+      --color-muted:       rgba(255, 255, 255, 0.50);
+      --color-border:      rgba(255, 255, 255, 0.10);
+      --color-input-bg:    rgba(255, 255, 255, 0.05);
+      --font-body:         'Inter', system-ui, -apple-system, sans-serif;
+      --radius:            8px;
+      --radius-lg:         14px;
+    }
+
+    /* ==========================================================
+       RESET + BASE
+       ========================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 16px 72px;
+    }
+
+    /* ==========================================================
+       HEADER
+       ========================================================== */
+    .site-header {
+      text-align: center;
+      margin-bottom: 28px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* To add a logo: insert <img src="your-logo.png" alt="Firm Name" class="logo-img"> 
+       into the <header> and add: .logo-img { max-width:160px; max-height:60px; 
+       object-fit:contain; display:block; margin:0 auto 22px; } */
+
+    h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--color-text);
+      margin-bottom: 6px;
+    }
+
+    .tagline {
+      font-size: 13.5px;
+      color: var(--color-muted);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================
+       CARD
+       ========================================================== */
+    .card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-top: 2px solid var(--color-accent);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px 32px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--color-accent);
+      margin-bottom: 20px;
+    }
+
+    /* ==========================================================
+       FORM
+       ========================================================== */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .required-star {
+      color: var(--color-accent);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="url"],
+    textarea {
+      background: var(--color-input-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      color: var(--color-text);
+      width: 100%;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      line-height: 1.4;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--color-accent);
+      background: var(--color-accent-dim);
+    }
+
+    input.input-error,
+    textarea.input-error {
+      border-color: var(--color-teal);
+      background: var(--color-teal-dim);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .field-error {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--color-teal);
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .field-error.visible {
+      display: flex;
+    }
+
+    /* ==========================================================
+       DIVIDER
+       ========================================================== */
+    .divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: 6px 0;
+    }
+
+    /* ==========================================================
+       ACTION BUTTONS
+       ========================================================== */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:active { opacity: 0.80; }
+
+    .btn-download {
+      background: var(--color-accent);
+      color: #0D1F3C;
+    }
+
+    .btn-download:hover { opacity: 0.90; }
+
+    .btn-qr {
+      background: var(--color-teal);
+      color: #FFFFFF;
+    }
+
+    .btn-qr:hover { opacity: 0.90; }
+
+    /* ==========================================================
+       QR CODE OUTPUT
+       ========================================================== */
+    .qr-section {
+      display: none;
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--color-border);
+      text-align: center;
+    }
+
+    .qr-section.visible {
+      display: block;
+    }
+
+    .qr-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 16px;
+    }
+
+    .qr-frame {
+      display: inline-block;
+      background: #FFFFFF;
+      padding: 12px;
+      border-radius: var(--radius);
+      line-height: 0;
+    }
+
+    /* QRCode.js renders a canvas or img inside the target div */
+    #qr-canvas canvas,
+    #qr-canvas img {
+      display: block;
+      border-radius: 2px;
+    }
+
+    .qr-download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--color-teal);
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+
+    .qr-download-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ==========================================================
+       TOAST
+       ========================================================== */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: #1a3560;
+      border: 1px solid var(--color-border);
+      color: var(--color-text);
+      padding: 10px 20px;
+      border-radius: 100px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      z-index: 9999;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================
+       PAGE FOOTER
+       ========================================================== */
+    .page-footer {
+      margin-top: 28px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.28);
+      text-align: center;
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    /* ==========================================================
+       RESPONSIVE
+       ========================================================== */
+    @media (max-width: 500px) {
+      body { padding: 28px 12px 60px; }
+      .card { padding: 24px 18px 22px; }
+      .actions { flex-direction: column; }
+      .btn { flex: unset; width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       PAGE HEADER — swap logo.png for your firm's logo file/URL
+       ============================================================ -->
+  <header class="site-header">
+
+    <!-- Update this heading to match your agency or client name -->
+    <h1>Attorney vCard Generator</h1>
+    <p class="tagline">Fill in the fields below to create a downloadable contact card and QR code.</p>
+
+  </header>
+
+  <!-- ============================================================
+       MAIN FORM CARD
+       ============================================================ -->
+  <main>
+    <div class="card" role="main">
+
+      <p class="section-label">Contact Details</p>
+
+      <div class="form-grid">
+
+        <!-- Full Name -->
+        <div class="field">
+          <label for="fullName">
+            Full Name <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            placeholder="e.g. Alexandra J. Rivera"
+            autocomplete="name"
+            aria-required="true"
+          >
+          <span class="field-error" id="err-fullName" role="alert">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please enter the attorney's full name.
+          </span>
+        </div>
+
+        <!-- Job Title -->
+        <div class="field">
+          <label for="jobTitle">
+            Job Title <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="jobTitle"
+            name="jobTitle"
+            placeholder="e.g. Attorney at Law"
+            autocomplete="organization-title"
+            aria-required="true"
+          >
+          <span class="field-error" id="err-jobTitle" role="alert">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please enter a job title.
+          </span>
+        </div>
+
+        <!-- Law Firm Name -->
+        <div class="field">
+          <label for="firmName">
+            Law Firm Name <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="firmName"
+            name="firmName"
+            placeholder="e.g. Rivera &amp; Associates LLP"
+            autocomplete="organization"
+            aria-required="true"
+          >
+          <span class="field-error" id="err-firmName" role="alert">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please enter the law firm name.
+          </span>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="field">
+          <label for="phone">
+            Phone Number <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="e.g. (305) 555-0192"
+            autocomplete="tel"
+            aria-required="true"
+          >
+          <span class="field-error" id="err-phone" role="alert">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please enter a phone number.
+          </span>
+        </div>
+
+        <!-- Email Address -->
+        <div class="field">
+          <label for="email">
+            Email Address <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="e.g. alex@riveralaw.com"
+            autocomplete="email"
+            aria-required="true"
+          >
+          <span class="field-error" id="err-email" role="alert">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Please enter a valid email address.
+          </span>
+        </div>
+
+        <!-- Website URL -->
+        <div class="field">
+          <label for="website">Website URL</label>
+          <input
+            type="url"
+            id="website"
+            name="website"
+            placeholder="e.g. https://riveralaw.com"
+            autocomplete="url"
+          >
+        </div>
+
+        <!-- Office Address -->
+        <div class="field">
+          <label for="address">Office Address</label>
+          <textarea
+            id="address"
+            name="address"
+            placeholder="e.g. 1200 Brickell Ave, Suite 1800&#10;Miami, FL 33131"
+            autocomplete="street-address"
+          ></textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- CTA Buttons -->
+        <div class="actions">
+
+          <button class="btn btn-download" onclick="downloadVCard()" type="button" aria-label="Download vCard file">
+            <!-- Download icon -->
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download .vcf
+          </button>
+
+          <button class="btn btn-qr" onclick="generateQR()" type="button" aria-label="Generate QR code">
+            <!-- QR icon -->
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="3" height="3" rx="0.5"/>
+              <rect x="18" y="18" width="3" height="3" rx="0.5"/>
+              <rect x="14" y="18" width="3" height="1"/>
+              <rect x="18" y="14" width="1" height="3"/>
+            </svg>
+            Generate QR
+          </button>
+
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <!-- ============================================================
+           QR CODE OUTPUT — hidden until generated
+           ============================================================ -->
+      <div class="qr-section" id="qrSection" aria-live="polite">
+        <p class="qr-section-label">Scan to Save Contact</p>
+        <div class="qr-frame">
+          <div id="qr-canvas"></div>
+        </div>
+        <br>
+        <a
+          id="qrDownloadLink"
+          class="qr-download-link"
+          href="#"
+          download="attorney-qr.png"
+          aria-label="Download QR code as PNG image"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download QR as PNG
+        </a>
+      </div>
+
+    </div><!-- /card -->
+  </main>
+
+  <footer class="page-footer">
+    Generates vCard 3.0 — compatible with iOS Contacts, Android, Outlook, Apple Mail &amp; Gmail.<br>
+    All processing happens in your browser. No data is sent to any server.
+  </footer>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+  <!-- ============================================================
+       JAVASCRIPT — vCard builder, QR generator, validation
+       ============================================================ -->
+  <script>
+    /* ----------------------------------------------------------
+       REQUIRED FIELDS CONFIG
+       ---------------------------------------------------------- */
+    const REQUIRED_FIELDS = [
+      { id: 'fullName', msg: 'Please enter the attorney\'s full name.' },
+      { id: 'jobTitle', msg: 'Please enter a job title.' },
+      { id: 'firmName', msg: 'Please enter the law firm name.' },
+      { id: 'phone',    msg: 'Please enter a phone number.' },
+      { id: 'email',    msg: 'Please enter a valid email address.' },
+    ];
+
+    /* ----------------------------------------------------------
+       UTILITY: get trimmed field value
+       ---------------------------------------------------------- */
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    /* ----------------------------------------------------------
+       UTILITY: toggle error state on a field
+       ---------------------------------------------------------- */
+    function setFieldError(id, hasError, msg) {
+      const input = document.getElementById(id);
+      const errEl = document.getElementById('err-' + id);
+      if (!input || !errEl) return;
+
+      if (hasError) {
+        input.classList.add('input-error');
+        if (msg) errEl.querySelector('svg') && (errEl.lastChild.textContent = ' ' + msg);
+        errEl.classList.add('visible');
+      } else {
+        input.classList.remove('input-error');
+        errEl.classList.remove('visible');
+      }
+    }
+
+    /* ----------------------------------------------------------
+       EMAIL VALIDATION
+       ---------------------------------------------------------- */
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    }
+
+    /* ----------------------------------------------------------
+       CLEAR ERRORS ON INPUT
+       ---------------------------------------------------------- */
+    REQUIRED_FIELDS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', () => setFieldError(id, false));
+      }
+    });
+
+    /* ----------------------------------------------------------
+       FORM VALIDATION
+       ---------------------------------------------------------- */
+    function validate() {
+      let allValid = true;
+
+      // Required text/tel fields
+      ['fullName', 'jobTitle', 'firmName', 'phone'].forEach(id => {
+        const empty = !val(id);
+        if (empty) allValid = false;
+        setFieldError(id, empty);
+      });
+
+      // Email
+      const email = val('email');
+      const emailBad = !email || !isValidEmail(email);
+      if (emailBad) allValid = false;
+      setFieldError('email', emailBad);
+
+      // Scroll to first error
+      if (!allValid) {
+        const firstError = document.querySelector('.input-error');
+        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      return allValid;
+    }
+
+    /* ----------------------------------------------------------
+       SANITIZE FILE NAME
+       ---------------------------------------------------------- */
+    function safeFileName(name) {
+      return name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '') || 'attorney';
+    }
+
+    /* ----------------------------------------------------------
+       VCARD 3.0 BUILDER
+       Spec: https://www.rfc-editor.org/rfc/rfc2426
+       ---------------------------------------------------------- */
+    function buildVCard() {
+      const fullName = val('fullName');
+
+      // Split into First / Last for the N field
+      // e.g. "Alexandra J. Rivera" → First: "Alexandra J.", Last: "Rivera"
+      const nameParts  = fullName.split(' ');
+      const lastName   = nameParts.length > 1 ? nameParts[nameParts.length - 1] : fullName;
+      const firstName  = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ')  : '';
+
+      const address = val('address').replace(/\r?\n/g, ' ');
+      const website = val('website');
+
+      const lines = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `FN:${fullName}`,
+        `N:${lastName};${firstName};;;`,
+        `TITLE:${val('jobTitle')}`,
+        `ORG:${val('firmName')}`,
+        `TEL;TYPE=WORK,VOICE:${val('phone')}`,
+        `EMAIL;TYPE=INTERNET,PREF:${val('email')}`,
+      ];
+
+      if (website) lines.push(`URL:${website}`);
+      if (address) lines.push(`ADR;TYPE=WORK:;;${address};;;;`);
+
+      lines.push('END:VCARD');
+      return lines.join('\r\n');
+    }
+
+    /* ----------------------------------------------------------
+       DOWNLOAD .VCF
+       ---------------------------------------------------------- */
+    function downloadVCard() {
+      if (!validate()) return;
+
+      const vcfContent = buildVCard();
+      const blob = new Blob([vcfContent], { type: 'text/vcard;charset=utf-8' });
+      const url  = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href     = url;
+      link.download = safeFileName(val('fullName')) + '.vcf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Revoke after a short delay
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      showToast('✓ vCard downloaded successfully');
+    }
+
+    /* ----------------------------------------------------------
+       GENERATE QR CODE
+       ---------------------------------------------------------- */
+    function generateQR() {
+      if (!validate()) return;
+
+      const vcfContent = buildVCard();
+      const container  = document.getElementById('qr-canvas');
+      const section    = document.getElementById('qrSection');
+
+      // Clear any previous QR
+      container.innerHTML = '';
+
+      try {
+        new QRCode(container, {
+          text:         vcfContent,
+          width:        200,
+          height:       200,
+          colorDark:    '#0D1F3C',
+          colorLight:   '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (err) {
+        showToast('⚠ QR generation failed — contact data may be too long');
+        return;
+      }
+
+      // Wire up the PNG download link after canvas renders
+      setTimeout(() => {
+        const canvas = container.querySelector('canvas');
+        if (canvas) {
+          const dataUrl  = canvas.toDataURL('image/png');
+          const dlLink   = document.getElementById('qrDownloadLink');
+          dlLink.href     = dataUrl;
+          dlLink.download = safeFileName(val('fullName')) + '-qr.png';
+        }
+
+        // Show QR section and scroll to it
+        section.classList.add('visible');
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('✓ QR code generated');
+      }, 80);
+    }
+
+    /* ----------------------------------------------------------
+       TOAST NOTIFICATION
+       ---------------------------------------------------------- */
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('visible');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), 3000);
+    }
+  </script>
+
+</body>
+</html>
